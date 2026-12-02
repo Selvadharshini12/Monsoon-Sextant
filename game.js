@@ -1,6 +1,24 @@
 
 // Monsoon Sextant - Game Environment
 
+// Game State Variables
+
+let gameState = {
+    level: 1,
+    score: 0,
+    waterLevel: 0,
+    isRunning: false,
+    isGameOver: false,
+    isWon: false
+};
+
+// Update the game information on screen
+function updateGameInfo() {
+    document.getElementById("level").textContent = gameState.level;
+    document.getElementById("score").textContent = gameState.score;
+    document.getElementById("water").textContent = gameState.waterLevel + "%";
+}
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -57,3 +75,4 @@ function drawGame() {
 }
 
 drawGame();
+updateGameInfo();
