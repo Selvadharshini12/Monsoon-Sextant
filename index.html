@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monsoon Sextant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>MONSOON SEXTANT</h1>
+        <p>Navigate the Waters. Align the Mirrors.</p>
+    </header>
+
+    <main>
+        <section class="game-info">
+            <div class="info-box">
+                <h3>LEVEL</h3>
+                <p id="level">1</p>
+            </div>
+
+            <div class="info-box">
+                <h3>SCORE</h3>
+                <p id="score">0</p>
+            </div>
+
+            <div class="info-box">
+                <h3>WATER LEVEL</h3>
+                <p id="water">0%</p>
+            </div>
+        </section>
+
+        <section class="canvas-container">
+            <canvas id="gameCanvas" width="900" height="500">
+                Your browser does not support HTML5 Canvas.
+            </canvas>
+        </section>
+
+        <section class="controls">
+            <button id="startBtn">START GAME</button>
+            <button id="restartBtn">RESTART</button>
+        </section>
+
+        <section class="message">
+            <p id="gameMessage">Welcome to Monsoon Sextant!</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Align the mirrors to find safe sea lanes.</p>
+        <p>Avoid overflowing monsoon water!</p>
+    </footer>
+
+    <script src="game.js"></script>
+</body>
+</html>
