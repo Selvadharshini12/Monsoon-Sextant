@@ -68,7 +68,8 @@ let mirrors = [
 // Shoals
 let shoals = [
     { x: 320, y: 250, speed: 2, radius: 15, hit: false },
-    { x: 580, y: 350, speed: -2, radius: 15, hit: false }
+    { x: 580, y: 350, speed: -2, radius: 15, hit: false },
+    { x: 450, y: 430, speed: 0, radius: 15, hit: false }
 ];
 
 // Draw Mirrors
@@ -119,7 +120,7 @@ function drawShoals() {
     shoals.forEach(function(shoal) {
         ctx.beginPath();
         ctx.fillStyle = "#263d52";
-        ctx.arc(shoal.x, shoal.y, 15, 0, Math.PI * 2);
+        ctx.arc(shoal.x, shoal.y, shoal.radius, 0, Math.PI * 2);
         ctx.fill();
     });
 }
@@ -186,7 +187,6 @@ function checkCollision() {
 }
 
 // Check Mirror Alignment
-
 function checkAlignment() {
     if (gameState.isGameOver || gameState.isWon) {
         return;
@@ -219,16 +219,20 @@ function checkAlignment() {
         if (gameState.level === 1) {
             gameState.level = 2;
 
-            shoals.forEach(function(shoal) {
-                shoal.speed *= 1.5;
-            });
+            // Increase speed of first two shoals
+            shoals[0].speed *= 1.5;
+            shoals[1].speed *= 1.5;
 
+            // Activate third shoal
+            shoals[2].speed = 3;
+
+            // Reset mirrors
             mirrors.forEach(function(mirror) {
                 mirror.angle = 0;
             });
 
             document.getElementById("gameMessage").textContent =
-                "LEVEL 2 UNLOCKED! Shoals are moving faster!";
+                "LEVEL 2 UNLOCKED! Three shoals are attacking!";
 
             updateGameInfo();
 
@@ -308,32 +312,43 @@ function restartGame() {
         mirror.angle = 0;
     });
 
-    // Reset Shoals
+    // Reset First Shoal
     shoals[0].x = 320;
     shoals[0].y = 250;
     shoals[0].speed = 2;
     shoals[0].hit = false;
 
+    // Reset Second Shoal
     shoals[1].x = 580;
     shoals[1].y = 350;
     shoals[1].speed = -2;
     shoals[1].hit = false;
+
+    // Reset Third Shoal
+    shoals[2].x = 450;
+    shoals[2].y = 430;
+    shoals[2].speed = 0;
+    shoals[2].hit = false;
 
     // Update Screen
     updateGameInfo();
 
     document.getElementById("gameMessage").textContent =
         "GAME RESTARTED! GOOD LUCK!";
-
 }
 
 // Connect Restart Button
-document.getElementById("restartBtn").addEventListener("click", function() {
+const restartButton = document.getElementById("restartBtn");
+
+restartButton.addEventListener("click", function() {
     restartGame();
 });
 
 // Connect Start Button
-document.getElementById("startBtn").addEventListener("click", function() {
+const startButton = document.getElementById("startBtn");
+
+startButton.addEventListener("click", function() {
+
     if (gameState.isGameOver || gameState.isWon) {
         restartGame();
     }
@@ -342,9 +357,7 @@ document.getElementById("startBtn").addEventListener("click", function() {
         "GAME STARTED! ALIGN THE MIRRORS!";
 });
 
-
 // Start Game
 updateGameInfo();
 checkAlignment();
 gameLoop();
-
