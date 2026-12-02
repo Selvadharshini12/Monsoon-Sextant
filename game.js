@@ -75,6 +75,32 @@ let mirrors = [
     { x: 450, y: 350, angle: 0, size: 50 },
     { x: 700, y: 250, angle: 0, size: 50 }
 ];
+// Moving Sea Shoals
+let shoals = [
+    { x: 320, y: 300, speed: 2, radius: 15 },
+    { x: 580, y: 400, speed: -2, radius: 15 }
+];
+
+// Draw moving shoals
+function drawShoals() {
+    shoals.forEach(function(shoal) {
+        ctx.beginPath();
+        ctx.fillStyle = "#263d52";
+        ctx.arc(shoal.x, shoal.y, shoal.radius, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+// Update shoal positions
+function updateShoals() {
+    shoals.forEach(function(shoal) {
+        shoal.x += shoal.speed;
+
+        if (shoal.x > 850 || shoal.x < 50) {
+            shoal.speed *= -1;
+        }
+    });
+}
 
 // Draw mirrors
 function drawMirrors() {
@@ -99,9 +125,11 @@ function drawMirrors() {
 function drawGame() {
     drawBackground();
     drawMirrors();
+    drawShoals();
 }
 
 // Start drawing
+
 drawGame();
 updateGameInfo();
 // Keyboard Controls for Mirror Rotation
@@ -122,3 +150,14 @@ document.addEventListener("keydown", function(event) {
 
     drawGame();
 });
+// Automatic Shoal Movement
+function gameLoop() {
+    drawBackground();
+    drawMirrors();
+    updateShoals();
+    drawShoals();
+
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
