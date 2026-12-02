@@ -1,31 +1,31 @@
 
-// Monsoon Sextant - Game Environment
+// MONSOON SEXTANT - GAME
 
-// Game State Variables
+// Game State
 let gameState = {
     level: 1,
     score: 0,
     waterLevel: 0,
-    isRunning: false,
+    isRunning: true,
     isGameOver: false,
     isWon: false
 };
 
-// Update game information
+// Update HUD
 function updateGameInfo() {
     document.getElementById("level").textContent = gameState.level;
     document.getElementById("score").textContent = gameState.score;
     document.getElementById("water").textContent = gameState.waterLevel + "%";
 }
 
-// Canvas Setup
+// Canvas
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Draw Background
+// Background
 function drawBackground() {
     ctx.fillStyle = "#8bc5b0";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, 900, 500);
 
     ctx.fillStyle = "#426b3c";
     ctx.beginPath();
@@ -36,7 +36,6 @@ function drawBackground() {
     ctx.lineTo(900, 160);
     ctx.lineTo(900, 500);
     ctx.lineTo(0, 500);
-    ctx.closePath();
     ctx.fill();
 
     for (let i = 0; i < 5; i++) {
@@ -49,10 +48,6 @@ function drawBackground() {
 
         ctx.fillStyle = "#4c9bd3";
         ctx.fillRect(x, y + 25, width, 18);
-
-        ctx.strokeStyle = "#d3e5a4";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, width, 43);
     }
 
     ctx.fillStyle = "#315f75";
@@ -63,14 +58,14 @@ function drawBackground() {
     ctx.fillText("HILLSIDE PADDY SLUICES", 285, 35);
 }
 
-// Horizon Mirrors
+// Mirrors
 let mirrors = [
     { x: 200, y: 250, angle: 0, size: 50 },
     { x: 450, y: 350, angle: 0, size: 50 },
     { x: 700, y: 250, angle: 0, size: 50 }
 ];
 
-// Moving Shoals
+// Shoals
 let shoals = [
     { x: 320, y: 250, speed: 2, radius: 15, hit: false },
     { x: 580, y: 350, speed: -2, radius: 15, hit: false }
@@ -84,11 +79,10 @@ function drawMirrors() {
         ctx.rotate(mirror.angle);
 
         ctx.fillStyle = "#f4d58d";
-        ctx.fillRect(-mirror.size / 2, -5, mirror.size, 10);
+        ctx.fillRect(-25, -5, 50, 10);
 
         ctx.strokeStyle = "white";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-mirror.size / 2, -5, mirror.size, 10);
+        ctx.strokeRect(-25, -5, 50, 10);
 
         ctx.restore();
     });
@@ -99,7 +93,7 @@ function drawShoals() {
     shoals.forEach(function(shoal) {
         ctx.beginPath();
         ctx.fillStyle = "#263d52";
-        ctx.arc(shoal.x, shoal.y, shoal.radius, 0, Math.PI * 2);
+        ctx.arc(shoal.x, shoal.y, 15, 0, Math.PI * 2);
         ctx.fill();
     });
 }
@@ -116,78 +110,89 @@ function updateShoals() {
 }
 
 // Collision Detection
-// Collision Detection
-// Water Overflow and Collision Detection
 function checkCollision() {
-
-    if (gameState.isGameOver) {
-        return;
-    }
-
     shoals.forEach(function(shoal) {
-        mirrors.forEach(function(mirror) {
+        let touching = false;
 
+        mirrors.forEach(function(mirror) {
             let dx = mirror.x - shoal.x;
             let dy = mirror.y - shoal.y;
             let distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance < 70 && !shoal.hit) {
-
-                gameState.waterLevel += 10;
-                shoal.hit = true;
-
-                if (gameState.waterLevel >= 100) {
-                    gameState.waterLevel = 100;
-                    gameState.isGameOver = true;
-
-                    document.getElementById("gameMessage").textContent =
-                        "GAME OVER! Monsoon water overflowed!";
-                }
-
-                updateGameInfo();
+            if (distance < 70) {
+                touching = true;
             }
-
-            if (distance >= 70) {
-                shoal.hit = false;
-            }
-
         });
+
+        if (touching && !shoal.hit && !gameState.isGameOver) {
+            gameState.waterLevel += 10;
+            shoal.hit = true;
+
+            if (gameState.waterLevel >= 100) {
+                gameState.waterLevel = 100;
+                gameState.isGameOver = true;
+                document.getElementById("gameMessage").textContent =
+                    "GAME OVER! Monsoon water overflowed!";
+            }
+
+            updateGameInfo();
+        }
+
+        if (!touching) {
+            shoal.hit = false;
+        }
     });
 }
 
-
 // Keyboard Controls
 document.addEventListener("keydown", function(event) {
+    if (gameState.isGameOver || gameState.isWon) {
+        return;
+    }
+
     if (event.key === "a" || event.key === "A") {
         mirrors[0].angle += Math.PI / 12;
-    }
-
-    if (event.key === "s" || event.key === "S") {
+    } else if (event.key === "s" || event.key === "S") {
         mirrors[1].angle += Math.PI / 12;
+    } else if (event.key === "d" || event.key === "D") {
+        mirrors[2].angle += Math.PI / 12;
+    } else {
+        return;
     }
 
-    if (event.key === "d" || event.key === "D") {
-        mirrors[2].angle += Math.PI / 12;
-    }
+    gameState.score += 10;
+    updateGameInfo();
+    checkWin();
 });
+
+// Winning Condition
+function checkWin() {
+    if (gameState.isGameOver || gameState.isWon) {
+        return;
+    }
+
+    if (gameState.score >= 30) {
+        gameState.isWon = true;
+
+        document.getElementById("gameMessage").textContent =
+            "CONGRATULATIONS! LEVEL 1 COMPLETED!";
+    }
+}
 
 // Main Game Loop
 function gameLoop() {
-
     drawBackground();
 
-    updateShoals();
-
-    checkCollision();
+    if (!gameState.isGameOver && !gameState.isWon) {
+        updateShoals();
+        checkCollision();
+    }
 
     drawMirrors();
-
     drawShoals();
 
     requestAnimationFrame(gameLoop);
 }
-
-gameLoop();
 
 // Start Game
 updateGameInfo();
