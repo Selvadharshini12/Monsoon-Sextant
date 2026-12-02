@@ -72,6 +72,53 @@ function drawBackground() {
 // Draw initial environment
 function drawGame() {
     drawBackground();
+
+function drawBackground() {
+
+    // Sky background
+    ctx.fillStyle = "#8bc5b0";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Green hillside
+    ctx.fillStyle = "#426b3c";
+    ctx.beginPath();
+    ctx.moveTo(0, 170);
+    ctx.lineTo(250, 60);
+    ctx.lineTo(480, 170);
+    ctx.lineTo(700, 50);
+    ctx.lineTo(900, 160);
+    ctx.lineTo(900, 500);
+    ctx.lineTo(0, 500);
+    ctx.closePath();
+    ctx.fill();
+
+    // Terrace layers
+    for (let i = 0; i < 5; i++) {
+
+        let y = 190 + i * 55;
+        let x = 40 + i * 25;
+        let width = 820 - i * 50;
+
+        // Paddy land
+        ctx.fillStyle = "#75a85b";
+        ctx.fillRect(x, y, width, 25);
+
+        // Water channel
+        ctx.fillStyle = "#4c9bd3";
+        ctx.fillRect(x, y + 25, width, 18);
+
+        // Terrace boundary
+        ctx.strokeStyle = "#d3e5a4";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, width, 43);
+    }
+
+    // Environment title
+    ctx.fillStyle = "white";
+    ctx.font = "bold 22px Arial";
+    ctx.fillText("HILLSIDE PADDY SLUICES", 285, 35);
+}
+
 }
 
 drawGame();
