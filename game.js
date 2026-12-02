@@ -117,32 +117,42 @@ function updateShoals() {
 
 // Collision Detection
 // Collision Detection
+// Water Overflow and Collision Detection
 function checkCollision() {
 
-    shoals.forEach(function(shoal) {
+    if (gameState.isGameOver) {
+        return;
+    }
 
+    shoals.forEach(function(shoal) {
         mirrors.forEach(function(mirror) {
 
             let dx = mirror.x - shoal.x;
             let dy = mirror.y - shoal.y;
-
             let distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance < 70) {
+            if (distance < 70 && !shoal.hit) {
 
-                gameState.waterLevel += 1;
+                gameState.waterLevel += 10;
+                shoal.hit = true;
 
-                if (gameState.waterLevel > 100) {
+                if (gameState.waterLevel >= 100) {
                     gameState.waterLevel = 100;
+                    gameState.isGameOver = true;
+
+                    document.getElementById("gameMessage").textContent =
+                        "GAME OVER! Monsoon water overflowed!";
                 }
 
                 updateGameInfo();
             }
 
+            if (distance >= 70) {
+                shoal.hit = false;
+            }
+
         });
-
     });
-
 }
 
 
