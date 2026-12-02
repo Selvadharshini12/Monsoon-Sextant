@@ -279,11 +279,13 @@ document.addEventListener("keydown", function(event) {
 });
 
 // Main Game Loop
+
+// Main Game Loop
 function gameLoop() {
 
     drawBackground();
 
-    if (!gameState.isGameOver && !gameState.isWon) {
+    if (gameState.isRunning && !gameState.isGameOver && !gameState.isWon) {
         updateShoals();
         checkCollision();
         checkAlignment();
@@ -296,6 +298,7 @@ function gameLoop() {
 
     requestAnimationFrame(gameLoop);
 }
+
 
 // Restart Game
 function restartGame() {
@@ -332,10 +335,35 @@ function restartGame() {
 
     // Update Screen
     updateGameInfo();
-
+// Reset Pause Button
+document.getElementById("pauseBtn").textContent = "Pause Game";
     document.getElementById("gameMessage").textContent =
         "GAME RESTARTED! GOOD LUCK!";
 }
+
+// Connect Pause and Resume Button
+const pauseButton = document.getElementById("pauseBtn");
+
+pauseButton.addEventListener("click", function() {
+
+    if (gameState.isGameOver || gameState.isWon) {
+        return;
+    }
+
+    if (gameState.isRunning) {
+        gameState.isRunning = false;
+        pauseButton.textContent = "Resume Game";
+
+        document.getElementById("gameMessage").textContent =
+            "GAME PAUSED!";
+    } else {
+        gameState.isRunning = true;
+        pauseButton.textContent = "Pause Game";
+
+        document.getElementById("gameMessage").textContent =
+            "GAME RESUMED! GOOD LUCK!";
+    }
+});
 
 // Connect Restart Button
 const restartButton = document.getElementById("restartBtn");
