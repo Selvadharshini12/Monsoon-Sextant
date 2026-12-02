@@ -104,3 +104,21 @@ function drawGame() {
 // Start drawing
 drawGame();
 updateGameInfo();
+// Keyboard Controls for Mirror Rotation
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "a" || event.key === "A") {
+        mirrors[0].angle += Math.PI / 12;
+    }
+
+    if (event.key === "s" || event.key === "S") {
+        mirrors[1].angle += Math.PI / 12;
+    }
+
+    if (event.key === "d" || event.key === "D") {
+        mirrors[2].angle += Math.PI / 12;
+    }
+
+    drawGame();
+});
