@@ -95,6 +95,23 @@ ctx.stroke();
     });
 }
 
+// Draw Light Beams
+function drawLightBeams() {
+    mirrors.forEach(function(mirror) {
+        let endX = mirror.x + Math.cos(mirror.angle) * 100;
+        let endY = mirror.y + Math.sin(mirror.angle) * 100;
+
+        ctx.beginPath();
+        ctx.moveTo(mirror.x, mirror.y);
+        ctx.lineTo(endX, endY);
+
+        ctx.strokeStyle = "#fff176";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+    });
+}
+
+
 // Draw Shoals
 function drawShoals() {
     shoals.forEach(function(shoal) {
@@ -195,8 +212,9 @@ function gameLoop() {
         checkCollision();
     }
 
-    drawMirrors();
-    drawShoals();
+    drawLightBeams();
+drawMirrors();
+drawShoals();
 
     requestAnimationFrame(gameLoop);
 }
