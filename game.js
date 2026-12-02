@@ -83,6 +83,13 @@ function drawMirrors() {
 
         ctx.strokeStyle = "white";
         ctx.strokeRect(-25, -5, 50, 10);
+        // Mirror direction indicator
+ctx.beginPath();
+ctx.moveTo(0, 0);
+ctx.lineTo(0, -35);
+ctx.strokeStyle = "red";
+ctx.lineWidth = 3;
+ctx.stroke();
 
         ctx.restore();
     });
