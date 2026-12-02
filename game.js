@@ -83,13 +83,14 @@ function drawMirrors() {
 
         ctx.strokeStyle = "white";
         ctx.strokeRect(-25, -5, 50, 10);
-        // Mirror direction indicator
-ctx.beginPath();
-ctx.moveTo(0, 0);
-ctx.lineTo(0, -35);
-ctx.strokeStyle = "red";
-ctx.lineWidth = 3;
-ctx.stroke();
+
+        // Direction Indicator
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -35);
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 3;
+        ctx.stroke();
 
         ctx.restore();
     });
@@ -98,8 +99,10 @@ ctx.stroke();
 // Draw Light Beams
 function drawLightBeams() {
     mirrors.forEach(function(mirror) {
-        let endX = mirror.x + Math.cos(mirror.angle) * 100;
-        let endY = mirror.y + Math.sin(mirror.angle) * 100;
+        let beamAngle = mirror.angle - Math.PI / 2;
+
+        let endX = mirror.x + Math.cos(beamAngle) * 100;
+        let endY = mirror.y + Math.sin(beamAngle) * 100;
 
         ctx.beginPath();
         ctx.moveTo(mirror.x, mirror.y);
@@ -111,7 +114,6 @@ function drawLightBeams() {
     });
 }
 
-
 // Draw Shoals
 function drawShoals() {
     shoals.forEach(function(shoal) {
@@ -120,6 +122,20 @@ function drawShoals() {
         ctx.arc(shoal.x, shoal.y, 15, 0, Math.PI * 2);
         ctx.fill();
     });
+}
+
+// Draw Sextant Target
+function drawTarget() {
+    ctx.beginPath();
+    ctx.arc(450, 100, 20, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ffff00";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(450, 100, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff4500";
+    ctx.fill();
 }
 
 // Move Shoals
@@ -155,6 +171,7 @@ function checkCollision() {
             if (gameState.waterLevel >= 100) {
                 gameState.waterLevel = 100;
                 gameState.isGameOver = true;
+
                 document.getElementById("gameMessage").textContent =
                     "GAME OVER! Monsoon water overflowed!";
             }
@@ -168,57 +185,97 @@ function checkCollision() {
     });
 }
 
+// Check Mirror Alignment
+function checkAlignment() {
+    if (gameState.isGameOver || gameState.isWon) {
+        return;
+    }
+
+    let targetX = 450;
+    let targetY = 100;
+    let alignedCount = 0;
+
+    mirrors.forEach(function(mirror) {
+
+        let targetAngle = Math.atan2(
+            targetY - mirror.y,
+            targetX - mirror.x
+        );
+
+        // Calculate required mirror rotation
+        let requiredAngle = targetAngle + Math.PI / 2;
+
+        // Calculate angle difference correctly
+        let difference = Math.atan2(
+            Math.sin(mirror.angle - requiredAngle),
+            Math.cos(mirror.angle - requiredAngle)
+        );
+
+        if (Math.abs(difference) < 0.15) {
+            alignedCount++;
+        }
+    });
+
+    if (alignedCount === 3) {
+        gameState.isWon = true;
+
+        document.getElementById("gameMessage").textContent =
+            "PERFECT ALIGNMENT! YOU WIN!";
+    } else {
+        document.getElementById("gameMessage").textContent =
+            "Mirrors aligned: " + alignedCount + "/3";
+    }
+}
+
 // Keyboard Controls
 document.addEventListener("keydown", function(event) {
+
     if (gameState.isGameOver || gameState.isWon) {
         return;
     }
 
     if (event.key === "a" || event.key === "A") {
-        mirrors[0].angle += Math.PI / 12;
+        mirrors[0].angle =
+            (mirrors[0].angle + Math.PI / 12) % (Math.PI * 2);
+
     } else if (event.key === "s" || event.key === "S") {
-        mirrors[1].angle += Math.PI / 12;
+        mirrors[1].angle =
+            (mirrors[1].angle + Math.PI / 12) % (Math.PI * 2);
+
     } else if (event.key === "d" || event.key === "D") {
-        mirrors[2].angle += Math.PI / 12;
+        mirrors[2].angle =
+            (mirrors[2].angle + Math.PI / 12) % (Math.PI * 2);
+
     } else {
         return;
     }
 
     gameState.score += 10;
+
     updateGameInfo();
-    checkWin();
+    checkAlignment();
 });
-
-// Winning Condition
-function checkWin() {
-    if (gameState.isGameOver || gameState.isWon) {
-        return;
-    }
-
-    if (gameState.score >= 30) {
-        gameState.isWon = true;
-
-        document.getElementById("gameMessage").textContent =
-            "CONGRATULATIONS! LEVEL 1 COMPLETED!";
-    }
-}
 
 // Main Game Loop
 function gameLoop() {
+
     drawBackground();
 
     if (!gameState.isGameOver && !gameState.isWon) {
         updateShoals();
         checkCollision();
+        checkAlignment();
     }
 
     drawLightBeams();
-drawMirrors();
-drawShoals();
+    drawMirrors();
+    drawShoals();
+    drawTarget();
 
     requestAnimationFrame(gameLoop);
 }
 
 // Start Game
 updateGameInfo();
+checkAlignment();
 gameLoop();
